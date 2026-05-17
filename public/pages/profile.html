@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Profile — KnotTalk</title>
+<link rel="stylesheet" href="../assets/shared.css">
+<style>
+.page{padding:100px 24px 60px;max-width:900px;margin:0 auto;display:grid;grid-template-columns:280px 1fr;gap:24px;align-items:start}
+.sidebar{display:flex;flex-direction:column;gap:14px;position:sticky;top:90px}
+.profile-card{background:var(--bg2);border:1px solid var(--border);border-radius:var(--r3);padding:28px;text-align:center}
+.avatar-wrap{position:relative;width:80px;height:80px;margin:0 auto 14px}
+.avatar-big{width:80px;height:80px;border-radius:50%;background:linear-gradient(135deg,var(--accent),var(--green));display:flex;align-items:center;justify-content:center;font-size:2rem;border:2px solid var(--border2)}
+.avatar-edit{position:absolute;bottom:0;right:0;width:24px;height:24px;border-radius:50%;background:var(--accent);border:2px solid var(--bg2);display:flex;align-items:center;justify-content:center;font-size:0.6rem;cursor:pointer}
+.profile-name{font-family:var(--font-d);font-size:1.15rem;font-weight:800;margin-bottom:3px}
+.profile-tag{font-size:0.76rem;color:var(--text3);margin-bottom:14px}
+.profile-stats{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:16px}
+.ps-box{background:var(--bg3);border-radius:var(--r);padding:10px;text-align:center}
+.ps-num{font-family:var(--font-d);font-size:1.2rem;font-weight:800;color:var(--accent2)}
+.ps-lbl{font-size:0.65rem;color:var(--text3);text-transform:uppercase;letter-spacing:0.5px}
+.plan-badge{width:100%;padding:10px;border-radius:var(--r2);background:rgba(245,200,66,0.08);border:1px solid rgba(245,200,66,0.22);color:var(--yellow);font-size:0.8rem;font-weight:500;text-align:center;cursor:pointer;transition:all 0.15s}
+.plan-badge:hover{background:rgba(245,200,66,0.14)}
+.nav-menu{background:var(--bg2);border:1px solid var(--border);border-radius:var(--r3);overflow:hidden}
+.menu-item{display:flex;align-items:center;gap:12px;padding:13px 18px;font-size:0.86rem;color:var(--text2);cursor:pointer;transition:all 0.15s;border-bottom:1px solid var(--border)}
+.menu-item:last-child{border-bottom:none}
+.menu-item:hover,.menu-item.active{background:rgba(123,94,250,0.08);color:var(--text)}
+.menu-item.active{border-left:2px solid var(--accent)}
+.menu-icon{font-size:1rem;width:20px;text-align:center}
+.logout-btn{width:100%;padding:11px;border-radius:var(--r2);background:rgba(240,98,98,0.08);border:1px solid rgba(240,98,98,0.18);color:var(--red);font-size:0.84rem;cursor:pointer;transition:all 0.15s;font-family:var(--font-b)}
+.logout-btn:hover{background:rgba(240,98,98,0.15)}
+
+.main-content{display:flex;flex-direction:column;gap:18px}
+.content-card{background:var(--bg2);border:1px solid var(--border);border-radius:var(--r3);padding:28px}
+.cc-title{font-family:var(--font-d);font-size:1.05rem;font-weight:700;margin-bottom:20px;display:flex;align-items:center;gap:8px}
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.form-group{display:flex;flex-direction:column;gap:6px}
+.form-group.full{grid-column:span 2}
+.save-btn{padding:11px 24px;border-radius:var(--r2);background:var(--accent);color:#fff;font-size:0.86rem;font-weight:500;border:none;cursor:pointer;transition:all 0.15s;font-family:var(--font-b)}
+.save-btn:hover{background:#6a4ee8}
+
+.interest-grid{display:flex;flex-wrap:wrap;gap:8px;margin-top:4px}
+.int-tag{padding:6px 14px;border-radius:100px;border:1px solid var(--border2);background:var(--bg3);color:var(--text2);font-size:0.8rem;cursor:pointer;transition:all 0.15s;user-select:none}
+.int-tag.on{background:rgba(123,94,250,0.12);border-color:var(--accent);color:var(--accent2)}
+
+.history-list{display:flex;flex-direction:column;gap:10px}
+.hist-item{background:var(--bg3);border-radius:var(--r2);padding:14px 18px;display:flex;align-items:center;justify-content:space-between}
+.hi-left{display:flex;align-items:center;gap:12px}
+.hi-icon{width:36px;height:36px;border-radius:10px;background:rgba(123,94,250,0.1);display:flex;align-items:center;justify-content:center;font-size:0.9rem}
+.hi-title{font-size:0.86rem;font-weight:500;margin-bottom:2px}
+.hi-sub{font-size:0.74rem;color:var(--text3)}
+.hi-dur{font-size:0.76rem;color:var(--text2);background:var(--bg4);padding:3px 9px;border-radius:100px}
+
+.vip-upgrade{background:linear-gradient(135deg,rgba(245,200,66,0.08) 0%,rgba(123,94,250,0.08) 100%);border:1px solid rgba(245,200,66,0.22);border-radius:var(--r3);padding:28px;display:flex;align-items:center;justify-content:space-between;gap:20px}
+.vu-left h3{font-family:var(--font-d);font-size:1.1rem;font-weight:800;color:var(--yellow);margin-bottom:6px}
+.vu-left p{font-size:0.84rem;color:var(--text2);line-height:1.5}
+.vu-feats{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.vu-feat{font-size:0.74rem;background:rgba(245,200,66,0.08);color:var(--yellow);border:1px solid rgba(245,200,66,0.18);padding:3px 10px;border-radius:100px}
+.vu-btn{padding:12px 24px;border-radius:var(--r2);background:var(--yellow);color:#1a1000;font-family:var(--font-d);font-size:0.9rem;font-weight:700;border:none;cursor:pointer;white-space:nowrap;transition:all 0.15s}
+.vu-btn:hover{filter:brightness(1.1);transform:translateY(-1px)}
+
+.toggle-row{display:flex;align-items:center;justify-content:space-between;padding:14px 0;border-bottom:1px solid var(--border)}
+.toggle-row:last-child{border-bottom:none}
+.toggle-left h4{font-size:0.9rem;font-weight:500;margin-bottom:2px}
+.toggle-left p{font-size:0.78rem;color:var(--text3)}
+.toggle{width:42px;height:24px;border-radius:100px;background:var(--bg4);border:1px solid var(--border2);cursor:pointer;position:relative;transition:background 0.2s;flex-shrink:0}
+.toggle.on{background:var(--accent)}
+.toggle::after{content:'';position:absolute;width:18px;height:18px;border-radius:50%;background:#fff;top:2px;left:2px;transition:transform 0.2s}
+.toggle.on::after{transform:translateX(18px)}
+
+.danger-zone{border-color:rgba(240,98,98,0.2)!important;background:rgba(240,98,98,0.03)!important}
+.dz-row{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:14px 0;border-bottom:1px solid rgba(240,98,98,0.1)}
+.dz-row:last-child{border-bottom:none}
+.dz-title{font-size:0.88rem;font-weight:500;margin-bottom:2px}
+.dz-desc{font-size:0.78rem;color:var(--text3)}
+.dz-btn{padding:8px 16px;border-radius:var(--r);background:transparent;border:1px solid rgba(240,98,98,0.3);color:var(--red);font-size:0.8rem;cursor:pointer;transition:all 0.15s;font-family:var(--font-b);white-space:nowrap}
+.dz-btn:hover{background:rgba(240,98,98,0.1)}
+
+@media(max-width:768px){.page{grid-template-columns:1fr;padding-top:80px}.sidebar{position:static}.form-grid{grid-template-columns:1fr}.form-group.full{grid-column:span 1}.vip-upgrade{flex-direction:column}}
+</style>
+</head>
+<body>
+<nav>
+  <a class="nav-logo" href="../index.html"><span class="nav-logo-dot"></span>Knot<span>Talk</span></a>
+  <ul class="nav-links">
+    <li><a href="../index.html#features">Features</a></li>
+    <li><a href="about.html">About</a></li>
+    <li><a href="safety.html">Safety</a></li>
+  </ul>
+  <div class="nav-right">
+    <a class="nav-cta" href="../index.html#chat">Start Chatting</a>
+  </div>
+</nav>
+
+<div class="page">
+  <!-- SIDEBAR -->
+  <div class="sidebar">
+    <div class="profile-card">
+      <div class="avatar-wrap">
+        <div class="avatar-big">🌟</div>
+        <div class="avatar-edit" onclick="showToast('Avatar upload coming soon!')">✏️</div>
+      </div>
+      <div class="profile-name" id="display-name">Galaxy42</div>
+      <div class="profile-tag">#knottalk-user</div>
+      <div class="profile-stats">
+        <div class="ps-box"><div class="ps-num" id="chat-count">247</div><div class="ps-lbl">Chats</div></div>
+        <div class="ps-box"><div class="ps-num" id="hours-count">18h</div><div class="ps-lbl">Time</div></div>
+        <div class="ps-box"><div class="ps-num" style="color:var(--green)">4.8</div><div class="ps-lbl">Rating</div></div>
+        <div class="ps-box"><div class="ps-num" style="color:var(--yellow)">0</div><div class="ps-lbl">Reports</div></div>
+      </div>
+      <div class="plan-badge" onclick="showSection('vip')">⭐ Free Plan — Upgrade to VIP</div>
+    </div>
+
+    <div class="nav-menu">
+      <div class="menu-item active" onclick="showSection('general')"><span class="menu-icon">👤</span> General</div>
+      <div class="menu-item" onclick="showSection('preferences')"><span class="menu-icon">🎯</span> Preferences</div>
+      <div class="menu-item" onclick="showSection('history')"><span class="menu-icon">💬</span> Chat History</div>
+      <div class="menu-item" onclick="showSection('vip')"><span class="menu-icon">💎</span> VIP</div>
+      <div class="menu-item" onclick="showSection('privacy')"><span class="menu-icon">🔒</span> Privacy</div>
+      <div class="menu-item" onclick="showSection('danger')"><span class="menu-icon">⚠️</span> Account</div>
+    </div>
+
+    <button class="logout-btn" onclick="showToast('Logged out successfully!')">← Log Out</button>
+  </div>
+
+  <!-- MAIN -->
+  <div class="main-content">
+
+    <!-- GENERAL -->
+    <div id="sec-general" class="content-card">
+      <div class="cc-title">👤 General Settings</div>
+      <div class="form-grid">
+        <div class="form-group"><label class="label">Nickname</label><input class="input" value="Galaxy42" oninput="document.getElementById('display-name').textContent=this.value||'Galaxy42'"/></div>
+        <div class="form-group"><label class="label">Display Language</label><select class="input"><option>English</option><option>Hindi</option><option>Spanish</option><option>French</option></select></div>
+        <div class="form-group full"><label class="label">Bio (shown to strangers)</label><textarea class="input" rows="3" style="resize:none;" placeholder="Tell strangers a little about yourself...">Hey! I'm always up for a good conversation. Ask me anything 😊</textarea></div>
+        <div class="form-group"><label class="label">Age Group</label><select class="input"><option>18-24</option><option>25-34</option><option>35-44</option><option>45+</option></select></div>
+        <div class="form-group"><label class="label">Country</label><select class="input"><option>India</option><option>USA</option><option>UK</option><option>Canada</option></select></div>
+      </div>
+      <div style="margin-top:18px;display:flex;gap:10px;">
+        <button class="save-btn" onclick="showToast('Profile saved!')">Save Changes</button>
+        <button class="save-btn" style="background:var(--bg4);color:var(--text2);" onclick="showToast('Changes discarded')">Discard</button>
+      </div>
+    </div>
+
+    <!-- PREFERENCES (hidden by default) -->
+    <div id="sec-preferences" class="content-card" style="display:none;">
+      <div class="cc-title">🎯 Chat Preferences</div>
+      <div class="form-group" style="margin-bottom:18px;"><label class="label">Match Language</label><select class="input"><option>Any language</option><option>English only</option><option>Hindi only</option><option>Spanish only</option></select></div>
+      <div class="form-group" style="margin-bottom:18px;"><label class="label">Your Interests</label><div class="interest-grid" id="int-tags"></div></div>
+      <div style="margin-top:18px;"><button class="save-btn" onclick="showToast('Preferences saved!')">Save Preferences</button></div>
+    </div>
+
+    <!-- HISTORY (hidden) -->
+    <div id="sec-history" class="content-card" style="display:none;">
+      <div class="cc-title">💬 Recent Chats</div>
+      <div class="history-list">
+        <div class="hist-item"><div class="hi-left"><div class="hi-icon">💬</div><div><div class="hi-title">Anonymous stranger</div><div class="hi-sub">Today, 2:34 PM · Music, Gaming</div></div></div><div class="hi-dur">14 min</div></div>
+        <div class="hist-item"><div class="hi-left"><div class="hi-icon">💬</div><div><div class="hi-title">Anonymous stranger</div><div class="hi-sub">Today, 11:20 AM · Tech</div></div></div><div class="hi-dur">6 min</div></div>
+        <div class="hist-item"><div class="hi-left"><div class="hi-icon">💬</div><div><div class="hi-title">Anonymous stranger</div><div class="hi-sub">Yesterday · Travel, Food</div></div></div><div class="hi-dur">32 min</div></div>
+        <div class="hist-item"><div class="hi-left"><div class="hi-icon">💬</div><div><div class="hi-title">Anonymous stranger</div><div class="hi-sub">Yesterday · Anime</div></div></div><div class="hi-dur">8 min</div></div>
+        <div class="hist-item"><div class="hi-left"><div class="hi-icon">💬</div><div><div class="hi-title">Anonymous stranger</div><div class="hi-sub">2 days ago · Books, Science</div></div></div><div class="hi-dur">21 min</div></div>
+      </div>
+      <p style="font-size:0.76rem;color:var(--text3);margin-top:16px;text-align:center;">Chat logs are never stored. Only metadata like duration and interest tags are shown here.</p>
+    </div>
+
+    <!-- VIP (hidden) -->
+    <div id="sec-vip" class="content-card" style="display:none;">
+      <div class="cc-title">💎 VIP Membership</div>
+      <div class="vip-upgrade">
+        <div class="vu-left">
+          <h3>Upgrade to VIP</h3>
+          <p>Unlock the full KnotTalk experience with no limits, no ads, and exclusive features.</p>
+          <div class="vu-feats">
+            <span class="vu-feat">Ad-free</span>
+            <span class="vu-feat">Gender filter</span>
+            <span class="vu-feat">Priority matching</span>
+            <span class="vu-feat">Secret chat mode</span>
+            <span class="vu-feat">Custom badge</span>
+          </div>
+        </div>
+        <button class="vu-btn" onclick="showToast('VIP checkout coming soon! ₹99/mo')">Get VIP — ₹99/mo</button>
+      </div>
+      <div style="margin-top:18px;display:grid;grid-template-columns:1fr 1fr;gap:12px;">
+        <div style="background:var(--bg3);border-radius:var(--r2);padding:18px;text-align:center;border:1px solid var(--border);">
+          <div style="font-family:var(--font-d);font-size:1.6rem;font-weight:800;color:var(--yellow);">₹99</div>
+          <div style="font-size:0.78rem;color:var(--text3);">per month</div>
+          <button onclick="showToast('Monthly plan selected!')" style="margin-top:12px;width:100%;padding:9px;border-radius:var(--r);background:var(--yellow);color:#1a1000;font-size:0.8rem;font-weight:700;border:none;cursor:pointer;">Choose Monthly</button>
+        </div>
+        <div style="background:var(--bg3);border-radius:var(--r2);padding:18px;text-align:center;border:1px solid rgba(245,200,66,0.2);">
+          <div style="font-family:var(--font-d);font-size:1.6rem;font-weight:800;color:var(--yellow);">₹799</div>
+          <div style="font-size:0.78rem;color:var(--text3);">per year · save ₹389</div>
+          <button onclick="showToast('Yearly plan selected!')" style="margin-top:12px;width:100%;padding:9px;border-radius:var(--r);background:var(--yellow);color:#1a1000;font-size:0.8rem;font-weight:700;border:none;cursor:pointer;">Choose Yearly</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- PRIVACY (hidden) -->
+    <div id="sec-privacy" class="content-card" style="display:none;">
+      <div class="cc-title">🔒 Privacy Settings</div>
+      <div class="toggle-row"><div class="toggle-left"><h4>Show chat duration to strangers</h4><p>Let your chat partner see how long you've been chatting</p></div><div class="toggle on" onclick="this.classList.toggle('on')"></div></div>
+      <div class="toggle-row"><div class="toggle-left"><h4>Share interest tags</h4><p>Show your selected interests when matched</p></div><div class="toggle on" onclick="this.classList.toggle('on')"></div></div>
+      <div class="toggle-row"><div class="toggle-left"><h4>Allow invite links</h4><p>Let others invite you to chats via private links</p></div><div class="toggle on" onclick="this.classList.toggle('on')"></div></div>
+      <div class="toggle-row"><div class="toggle-left"><h4>Analytics & crash reports</h4><p>Help us improve KnotTalk by sharing anonymous usage data</p></div><div class="toggle" onclick="this.classList.toggle('on')"></div></div>
+      <div style="margin-top:18px;"><button class="save-btn" onclick="showToast('Privacy settings saved!')">Save Privacy Settings</button></div>
+    </div>
+
+    <!-- DANGER ZONE (hidden) -->
+    <div id="sec-danger" class="content-card danger-zone" style="display:none;">
+      <div class="cc-title" style="color:var(--red)">⚠️ Account Actions</div>
+      <div class="dz-row"><div><div class="dz-title">Export my data</div><div class="dz-desc">Download everything KnotTalk knows about you</div></div><button class="dz-btn" onclick="showToast('Data export will be emailed to you.')">Export</button></div>
+      <div class="dz-row"><div><div class="dz-title">Clear chat history</div><div class="dz-desc">Remove all chat metadata from your profile</div></div><button class="dz-btn" onclick="showToast('Chat history cleared!')">Clear</button></div>
+      <div class="dz-row"><div><div class="dz-title">Delete account</div><div class="dz-desc">Permanently delete your account and all data. This cannot be undone.</div></div><button class="dz-btn" onclick="if(confirm('Are you sure? This cannot be undone.'))showToast('Account deleted.')">Delete</button></div>
+    </div>
+
+  </div>
+</div>
+
+<!-- TOAST -->
+<div id="toast" style="position:fixed;bottom:28px;left:50%;transform:translateX(-50%) translateY(8px);background:var(--bg3);border:1px solid var(--border2);border-radius:100px;padding:10px 20px;font-size:0.82rem;color:var(--text2);opacity:0;transition:all 0.25s;pointer-events:none;white-space:nowrap;z-index:9000;"></div>
+
+<script>
+const INTERESTS=['Music','Gaming','Movies','Tech','Sports','Travel','Food','Anime','Art','Books','Fitness','Science'];
+const grid=document.getElementById('int-tags');
+INTERESTS.forEach(t=>{const d=document.createElement('div');d.className='int-tag';d.textContent=t;d.onclick=()=>d.classList.toggle('on');grid.appendChild(d);});
+
+function showSection(id){
+  document.querySelectorAll('.main-content > div').forEach(d=>d.style.display='none');
+  const el=document.getElementById('sec-'+id);if(el)el.style.display='block';
+  document.querySelectorAll('.menu-item').forEach(m=>m.classList.remove('active'));
+  const map={general:0,preferences:1,history:2,vip:3,privacy:4,danger:5};
+  const items=document.querySelectorAll('.menu-item');
+  if(map[id]!==undefined)items[map[id]].classList.add('active');
+}
+
+function showToast(msg){
+  const t=document.getElementById('toast');t.textContent=msg;
+  t.style.opacity='1';t.style.transform='translateX(-50%) translateY(0)';
+  setTimeout(()=>{t.style.opacity='0';t.style.transform='translateX(-50%) translateY(8px)';},2800);
+}
+</script>
+</body>
+</html>

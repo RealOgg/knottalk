@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Safety — KnotTalk</title>
+<link rel="stylesheet" href="../assets/shared.css">
+<style>
+.hero{padding:140px 24px 70px;text-align:center;max-width:760px;margin:0 auto}
+.hero-title{font-family:var(--font-d);font-size:clamp(2.4rem,6vw,4.2rem);font-weight:800;letter-spacing:-3px;line-height:1.0;margin-bottom:18px;animation:fadeUp 0.6s ease both}
+.hero-sub{font-size:1rem;color:var(--text2);line-height:1.8;font-weight:300;animation:fadeUp 0.6s 0.1s ease both}
+.orb{position:fixed;border-radius:50%;pointer-events:none;z-index:-1;filter:blur(80px);opacity:0.1}
+.orb1{width:500px;height:500px;background:var(--green);top:-100px;right:-100px}
+.section{padding:70px 24px;max-width:1060px;margin:0 auto}
+
+.safety-hero-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-top:48px}
+.sh-card{background:var(--bg2);border:1px solid var(--border);border-radius:var(--r3);padding:30px;text-align:center;transition:all 0.2s}
+.sh-card:hover{transform:translateY(-3px);border-color:rgba(16,217,160,0.25)}
+.sh-icon{font-size:2rem;margin-bottom:14px}
+.sh-title{font-family:var(--font-d);font-size:1.05rem;font-weight:700;margin-bottom:8px}
+.sh-desc{font-size:0.84rem;color:var(--text2);line-height:1.6}
+
+.rules-grid{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:48px}
+.rule-card{background:var(--bg2);border:1px solid var(--border);border-radius:var(--r3);padding:26px;display:flex;gap:16px;align-items:flex-start}
+.rule-icon{width:42px;height:42px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:1.1rem;flex-shrink:0}
+.ri-green{background:rgba(16,217,160,0.1)}
+.ri-red{background:rgba(240,98,98,0.1)}
+.rule-title{font-family:var(--font-d);font-size:0.95rem;font-weight:700;margin-bottom:5px}
+.rule-desc{font-size:0.82rem;color:var(--text2);line-height:1.5}
+
+.report-steps{display:flex;flex-direction:column;gap:14px;margin-top:40px}
+.rs-item{background:var(--bg2);border:1px solid var(--border);border-radius:var(--r2);padding:20px 24px;display:flex;align-items:center;gap:18px}
+.rs-num{width:36px;height:36px;border-radius:50%;background:rgba(123,94,250,0.12);border:1px solid rgba(123,94,250,0.25);display:flex;align-items:center;justify-content:center;font-family:var(--font-d);font-weight:800;font-size:0.9rem;color:var(--accent2);flex-shrink:0}
+.rs-title{font-size:0.9rem;font-weight:500;margin-bottom:2px}
+.rs-desc{font-size:0.8rem;color:var(--text2)}
+
+.warning-box{background:rgba(240,98,98,0.06);border:1px solid rgba(240,98,98,0.2);border-radius:var(--r3);padding:28px;margin-top:36px;display:flex;gap:16px}
+.wb-icon{font-size:1.6rem;flex-shrink:0}
+.wb-title{font-family:var(--font-d);font-size:1rem;font-weight:700;color:var(--red);margin-bottom:6px}
+.wb-desc{font-size:0.86rem;color:var(--text2);line-height:1.6}
+
+.faq-list{display:flex;flex-direction:column;gap:12px;margin-top:40px}
+.faq-item{background:var(--bg2);border:1px solid var(--border);border-radius:var(--r2);overflow:hidden}
+.faq-q{padding:18px 20px;font-size:0.92rem;font-weight:500;cursor:pointer;display:flex;justify-content:space-between;align-items:center;transition:background 0.15s}
+.faq-q:hover{background:var(--bg3)}
+.faq-a{padding:0 20px 16px;font-size:0.85rem;color:var(--text2);line-height:1.6;display:none}
+.faq-item.open .faq-a{display:block}
+.faq-item.open .faq-arrow{transform:rotate(180deg)}
+.faq-arrow{transition:transform 0.2s;color:var(--text3)}
+
+@media(max-width:768px){.safety-hero-grid,.rules-grid{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="orb orb1"></div>
+<nav>
+  <a class="nav-logo" href="../index.html"><span class="nav-logo-dot"></span>Knot<span>Talk</span></a>
+  <ul class="nav-links">
+    <li><a href="../index.html#features">Features</a></li>
+    <li><a href="about.html">About</a></li>
+    <li><a href="blog.html">Blog</a></li>
+  </ul>
+  <div class="nav-right">
+    <a class="nav-outline" href="profile.html">Profile</a>
+    <a class="nav-cta" href="../index.html#chat">Start Chatting</a>
+  </div>
+</nav>
+
+<div class="hero">
+  <div class="sec-tag">🛡️ Safety Center</div>
+  <h1 class="hero-title">Your safety is our<br><span class="gradient-text">top priority.</span></h1>
+  <p class="hero-sub">KnotTalk is built with safety at its core — not as an afterthought. Here's exactly how we protect you.</p>
+</div>
+
+<section class="section">
+  <div class="safety-hero-grid">
+    <div class="sh-card"><div class="sh-icon">🤖</div><div class="sh-title">AI Moderation</div><p class="sh-desc">Our AI scans every conversation in real time. Harmful content is flagged and blocked before it reaches you.</p></div>
+    <div class="sh-card"><div class="sh-icon">🚩</div><div class="sh-title">3-Strike System</div><p class="sh-desc">Report a bad actor. After 3 reports from different users, they're automatically banned — permanently.</p></div>
+    <div class="sh-card"><div class="sh-icon">🔒</div><div class="sh-title">Zero Data Storage</div><p class="sh-desc">We don't store chat logs. Conversations are ephemeral by design. When you close the tab, it's gone.</p></div>
+    <div class="sh-card"><div class="sh-icon">👤</div><div class="sh-title">Full Anonymity</div><p class="sh-desc">No account required. No email. No phone number. You're just a nickname — nothing more.</p></div>
+    <div class="sh-card"><div class="sh-icon">⚡</div><div class="sh-title">Instant Escape</div><p class="sh-desc">One tap on "Next" disconnects you immediately. No confirmation. No delay. You're safe instantly.</p></div>
+    <div class="sh-card"><div class="sh-icon">🔞</div><div class="sh-title">18+ Enforcement</div><p class="sh-desc">KnotTalk is strictly for adults. Age confirmation is required and violations are reported to authorities.</p></div>
+  </div>
+</section>
+
+<section class="section" style="padding-top:0">
+  <div class="sec-tag">📜 Community Rules</div>
+  <h2 class="sec-title">What's allowed.<br>What's not.</h2>
+  <div class="rules-grid">
+    <div class="rule-card"><div class="rule-icon ri-green">✓</div><div><div class="rule-title">Respectful conversation</div><p class="rule-desc">Talk about anything — music, life, opinions. Just be a decent human being.</p></div></div>
+    <div class="rule-card"><div class="rule-icon ri-green">✓</div><div><div class="rule-title">Using a nickname</div><p class="rule-desc">Protect your real identity. That's exactly what nicknames are for.</p></div></div>
+    <div class="rule-card"><div class="rule-icon ri-green">✓</div><div><div class="rule-title">Reporting bad actors</div><p class="rule-desc">See something wrong? Report it. You're helping keep the community safe.</p></div></div>
+    <div class="rule-card"><div class="rule-icon ri-green">✓</div><div><div class="rule-title">Skipping strangers</div><p class="rule-desc">Not feeling it? Click Next. No explanation needed. It's your choice.</p></div></div>
+    <div class="rule-card"><div class="rule-icon ri-red">✕</div><div><div class="rule-title">Harassment or hate speech</div><p class="rule-desc">Zero tolerance. Any form of abuse, racism, or targeted harassment = instant ban.</p></div></div>
+    <div class="rule-card"><div class="rule-icon ri-red">✕</div><div><div class="rule-title">Sharing personal info</div><p class="rule-desc">Never share your real name, location, phone number, or social media handles.</p></div></div>
+    <div class="rule-card"><div class="rule-icon ri-red">✕</div><div><div class="rule-title">NSFW or explicit content</div><p class="rule-desc">This is a clean platform. Explicit sexual content of any kind is permanently banned.</p></div></div>
+    <div class="rule-card"><div class="rule-icon ri-red">✕</div><div><div class="rule-title">Anyone under 18</div><p class="rule-desc">KnotTalk is strictly 18+. Underage users will be immediately removed and reported.</p></div></div>
+  </div>
+
+  <div class="warning-box">
+    <div class="wb-icon">⚠️</div>
+    <div><div class="wb-title">If you feel unsafe at any time</div><p class="wb-desc">Click "Next" immediately to disconnect. Then use the report button. If you believe a crime has been committed or you're in danger, contact your local emergency services immediately. KnotTalk cooperates fully with law enforcement.</p></div>
+  </div>
+</section>
+
+<section class="section" style="padding-top:0">
+  <div class="sec-tag">📋 How to Report</div>
+  <h2 class="sec-title">See something?<br>Say something.</h2>
+  <div class="report-steps">
+    <div class="rs-item"><div class="rs-num">1</div><div><div class="rs-title">Click the 🚩 Report button</div><div class="rs-desc">It's always visible in the top right of every chat. One tap.</div></div></div>
+    <div class="rs-item"><div class="rs-num">2</div><div><div class="rs-title">Confirm the report</div><div class="rs-desc">A quick confirmation dialog ensures no accidental reports.</div></div></div>
+    <div class="rs-item"><div class="rs-num">3</div><div><div class="rs-title">You're moved to a new chat</div><div class="rs-desc">You're instantly disconnected and matched with someone new.</div></div></div>
+    <div class="rs-item"><div class="rs-num">4</div><div><div class="rs-title">Our system reviews the report</div><div class="rs-desc">AI + human moderators review flagged accounts. 3 strikes = permanent ban.</div></div></div>
+  </div>
+</section>
+
+<section class="section" style="padding-top:0">
+  <div class="sec-tag">❓ Safety FAQ</div>
+  <h2 class="sec-title">Common questions.</h2>
+  <div class="faq-list">
+    <div class="faq-item"><div class="faq-q" onclick="toggleFaq(this)">Does KnotTalk store my chats? <span class="faq-arrow">▼</span></div><div class="faq-a">No. Chat messages are never stored on our servers. They pass through in real time and are gone the moment either user disconnects.</div></div>
+    <div class="faq-item"><div class="faq-q" onclick="toggleFaq(this)">Can anyone find out who I am? <span class="faq-arrow">▼</span></div><div class="faq-a">Not through KnotTalk. We don't collect real names, emails, or location data. Your IP is processed only to connect you and is never shared with other users.</div></div>
+    <div class="faq-item"><div class="faq-q" onclick="toggleFaq(this)">What happens when I report someone? <span class="faq-arrow">▼</span></div><div class="faq-a">The report is logged against that user's session. After 3 reports from different users, they're automatically banned. Our team also reviews reports manually for serious violations.</div></div>
+    <div class="faq-item"><div class="faq-q" onclick="toggleFaq(this)">Is KnotTalk safe for adults? <span class="faq-arrow">▼</span></div><div class="faq-a">We work hard to make it so. AI moderation, the report system, and our community rules are all designed to keep the platform respectful. That said, you should always use your judgment and disconnect from anyone who makes you uncomfortable.</div></div>
+    <div class="faq-item"><div class="faq-q" onclick="toggleFaq(this)">How do I contact the safety team? <span class="faq-arrow">▼</span></div><div class="faq-a">Email us at safety@knottalk.app. For urgent safety concerns, please also contact your local emergency services.</div></div>
+  </div>
+</section>
+
+<footer>
+  <div class="footer-grid">
+    <div class="footer-brand"><div style="font-family:var(--font-d);font-size:1.3rem;font-weight:800;margin-bottom:10px;">Knot<span style="color:var(--accent2)">Talk</span></div><p>The smarter, safer way to chat with strangers.</p></div>
+    <div class="footer-col"><h4>Product</h4><a href="../index.html#features">Features</a><a href="../index.html#pricing">Pricing</a><a href="../index.html#chat">Try It</a></div>
+    <div class="footer-col"><h4>Company</h4><a href="about.html">About</a><a href="blog.html">Blog</a><a href="safety.html">Safety</a></div>
+    <div class="footer-col"><h4>Legal</h4><a href="#">Privacy</a><a href="#">Terms</a><a href="#">Contact</a></div>
+  </div>
+  <div class="footer-bottom"><div class="footer-copy">© 2026 KnotTalk. All rights reserved.</div></div>
+</footer>
+
+<script>
+function toggleFaq(el){const item=el.parentElement;item.classList.toggle('open');}
+</script>
+</body>
+</html>

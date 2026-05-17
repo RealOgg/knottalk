@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Blog — KnotTalk</title>
+<link rel="stylesheet" href="../assets/shared.css">
+<style>
+.hero{padding:130px 24px 60px;text-align:center;max-width:700px;margin:0 auto}
+.hero-title{font-family:var(--font-d);font-size:clamp(2.2rem,5vw,4rem);font-weight:800;letter-spacing:-2.5px;margin-bottom:16px;animation:fadeUp 0.6s ease both}
+.hero-sub{font-size:0.95rem;color:var(--text2);line-height:1.7;font-weight:300;animation:fadeUp 0.6s 0.1s ease both}
+.orb{position:fixed;border-radius:50%;pointer-events:none;z-index:-1;filter:blur(80px);opacity:0.1}
+.orb1{width:500px;height:500px;background:var(--accent2);top:-150px;right:-100px}
+.section{padding:60px 24px;max-width:1060px;margin:0 auto}
+.posts-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:22px}
+.post-card{background:var(--bg2);border:1px solid var(--border);border-radius:var(--r3);overflow:hidden;transition:all 0.22s;cursor:pointer}
+.post-card:hover{transform:translateY(-3px);border-color:rgba(123,94,250,0.25);box-shadow:0 8px 30px rgba(0,0,0,0.4)}
+.post-thumb{height:160px;display:flex;align-items:center;justify-content:center;font-size:3rem;position:relative;overflow:hidden}
+.post-body{padding:22px}
+.post-meta{display:flex;align-items:center;gap:10px;margin-bottom:10px;font-size:0.72rem;color:var(--text3)}
+.post-tag{background:rgba(123,94,250,0.1);color:var(--accent2);border:1px solid rgba(123,94,250,0.2);padding:2px 8px;border-radius:100px}
+.post-title{font-family:var(--font-d);font-size:1.05rem;font-weight:700;margin-bottom:8px;line-height:1.3}
+.post-excerpt{font-size:0.83rem;color:var(--text2);line-height:1.6}
+.post-footer{display:flex;align-items:center;justify-content:space-between;margin-top:16px;padding-top:14px;border-top:1px solid var(--border)}
+.post-author{display:flex;align-items:center;gap:8px;font-size:0.78rem;color:var(--text3)}
+.av{width:24px;height:24px;border-radius:50%;background:linear-gradient(135deg,var(--accent),var(--green));display:flex;align-items:center;justify-content:center;font-size:0.6rem}
+.read-more{font-size:0.76rem;color:var(--accent2)}
+
+.featured{grid-column:span 2;display:grid;grid-template-columns:1fr 1fr;gap:0}
+.featured .post-thumb{height:100%;min-height:200px;font-size:4rem}
+@media(max-width:768px){.featured{grid-column:span 1;grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="orb orb1"></div>
+<nav>
+  <a class="nav-logo" href="../index.html"><span class="nav-logo-dot"></span>Knot<span>Talk</span></a>
+  <ul class="nav-links">
+    <li><a href="../index.html#features">Features</a></li>
+    <li><a href="about.html">About</a></li>
+    <li><a href="safety.html">Safety</a></li>
+  </ul>
+  <div class="nav-right">
+    <a class="nav-outline" href="profile.html">Profile</a>
+    <a class="nav-cta" href="../index.html#chat">Start Chatting</a>
+  </div>
+</nav>
+
+<div class="hero">
+  <div class="sec-tag">📝 Blog</div>
+  <h1 class="hero-title">Stories, tips &<br><span class="gradient-text">updates.</span></h1>
+  <p class="hero-sub">The latest from the KnotTalk team — product updates, safety guides, and stories from our community.</p>
+</div>
+
+<section class="section">
+  <div class="posts-grid">
+
+    <div class="post-card featured" onclick="alert('Full post coming soon!')">
+      <div class="post-thumb" style="background:linear-gradient(135deg,rgba(123,94,250,0.15),rgba(16,217,160,0.1))">🚀</div>
+      <div class="post-body">
+        <div class="post-meta"><span class="post-tag">Product Update</span><span>May 2026</span><span>5 min read</span></div>
+        <div class="post-title">KnotTalk v2.0 — Everything We Just Shipped</div>
+        <p class="post-excerpt">Nicknames, language filters, emoji panels, AI chatbot fallback, invite links, dark/light mode, and a completely redesigned interface. Here's the full story of how and why we built it all.</p>
+        <div class="post-footer">
+          <div class="post-author"><div class="av">A</div> Aryan Shah</div>
+          <div class="read-more">Read →</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="post-card" onclick="alert('Full post coming soon!')">
+      <div class="post-thumb" style="background:linear-gradient(135deg,rgba(240,98,98,0.1),rgba(245,200,66,0.08))">🛡️</div>
+      <div class="post-body">
+        <div class="post-meta"><span class="post-tag" style="color:var(--green);background:rgba(16,217,160,0.08);border-color:rgba(16,217,160,0.2)">Safety</span><span>April 2026</span></div>
+        <div class="post-title">How Our AI Moderation Blocked 12,000 Bad Actors Last Month</div>
+        <p class="post-excerpt">A deep dive into the technical systems keeping KnotTalk safe — and what happens when someone tries to abuse the platform.</p>
+        <div class="post-footer"><div class="post-author"><div class="av">R</div> Ravi Kumar</div><div class="read-more">Read →</div></div>
+      </div>
+    </div>
+
+    <div class="post-card" onclick="alert('Full post coming soon!')">
+      <div class="post-thumb" style="background:linear-gradient(135deg,rgba(96,165,250,0.1),rgba(123,94,250,0.08))">🌍</div>
+      <div class="post-body">
+        <div class="post-meta"><span class="post-tag">Community</span><span>March 2026</span></div>
+        <div class="post-title">The Countries Where KnotTalk is Growing the Fastest</div>
+        <p class="post-excerpt">India, Greece, Brazil, and the Philippines are leading the charge. Here's what the data says about how people are using KnotTalk around the world.</p>
+        <div class="post-footer"><div class="post-author"><div class="av">N</div> Nisha Patel</div><div class="read-more">Read →</div></div>
+      </div>
+    </div>
+
+    <div class="post-card" onclick="alert('Full post coming soon!')">
+      <div class="post-thumb" style="background:linear-gradient(135deg,rgba(244,114,182,0.1),rgba(245,200,66,0.08))">💡</div>
+      <div class="post-body">
+        <div class="post-meta"><span class="post-tag" style="color:var(--yellow);background:rgba(245,200,66,0.08);border-color:rgba(245,200,66,0.2)">Tips</span><span>Feb 2026</span></div>
+        <div class="post-title">7 Tips for Having Better Conversations with Strangers</div>
+        <p class="post-excerpt">Most people open with "hi" and get nowhere. Here's how to have conversations that actually go somewhere interesting.</p>
+        <div class="post-footer"><div class="post-author"><div class="av">P</div> Priya Mehta</div><div class="read-more">Read →</div></div>
+      </div>
+    </div>
+
+    <div class="post-card" onclick="alert('Full post coming soon!')">
+      <div class="post-thumb" style="background:linear-gradient(135deg,rgba(16,217,160,0.1),rgba(96,165,250,0.08))">⚡</div>
+      <div class="post-body">
+        <div class="post-meta"><span class="post-tag">Engineering</span><span>Jan 2026</span></div>
+        <div class="post-title">How We Handle 10,000 Simultaneous Connections on a $5 Server</div>
+        <p class="post-excerpt">Socket.io, Redis, and a few clever tricks. A technical breakdown of KnotTalk's matching infrastructure.</p>
+        <div class="post-footer"><div class="post-author"><div class="av">A</div> Aryan Shah</div><div class="read-more">Read →</div></div>
+      </div>
+    </div>
+
+    <div class="post-card" onclick="alert('Full post coming soon!')">
+      <div class="post-thumb" style="background:linear-gradient(135deg,rgba(123,94,250,0.12),rgba(244,114,182,0.08))">💬</div>
+      <div class="post-body">
+        <div class="post-meta"><span class="post-tag">Community</span><span>Dec 2025</span></div>
+        <div class="post-title">Why Omegle Shut Down — And What We Learned From It</div>
+        <p class="post-excerpt">Omegle ran for 14 years. Its shutdown was a wake-up call for the entire stranger chat industry. Here's what we built differently.</p>
+        <div class="post-footer"><div class="post-author"><div class="av">A</div> Aryan Shah</div><div class="read-more">Read →</div></div>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<footer>
+  <div class="footer-grid">
+    <div class="footer-brand"><div style="font-family:var(--font-d);font-size:1.3rem;font-weight:800;margin-bottom:10px;">Knot<span style="color:var(--accent2)">Talk</span></div><p>The smarter, safer way to chat with strangers.</p></div>
+    <div class="footer-col"><h4>Product</h4><a href="../index.html#features">Features</a><a href="../index.html#pricing">Pricing</a><a href="../index.html#chat">Try It</a></div>
+    <div class="footer-col"><h4>Company</h4><a href="about.html">About</a><a href="blog.html">Blog</a><a href="safety.html">Safety</a></div>
+    <div class="footer-col"><h4>Legal</h4><a href="#">Privacy</a><a href="#">Terms</a><a href="#">Contact</a></div>
+  </div>
+  <div class="footer-bottom"><div class="footer-copy">© 2026 KnotTalk. All rights reserved.</div></div>
+</footer>
+</body>
+</html>

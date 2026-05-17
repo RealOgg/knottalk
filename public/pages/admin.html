@@ -1,0 +1,370 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Admin Dashboard — KnotTalk</title>
+<link rel="stylesheet" href="../assets/shared.css">
+<style>
+body{background:#06060e}
+.admin-wrap{display:grid;grid-template-columns:220px 1fr;min-height:100vh}
+.sidebar{background:#0a0a14;border-right:1px solid var(--border);padding:20px 0;display:flex;flex-direction:column;position:fixed;top:0;left:0;bottom:0;width:220px;z-index:50;overflow-y:auto}
+.sb-logo{font-family:var(--font-d);font-size:1.1rem;font-weight:800;padding:0 20px 24px;color:var(--text);border-bottom:1px solid var(--border);margin-bottom:16px}
+.sb-logo span{color:var(--accent2)}
+.sb-section{font-size:0.62rem;text-transform:uppercase;letter-spacing:1.5px;color:var(--text3);padding:8px 20px;margin-top:6px}
+.sb-item{display:flex;align-items:center;gap:10px;padding:10px 20px;font-size:0.84rem;color:var(--text2);cursor:pointer;transition:all 0.15s;border-left:2px solid transparent}
+.sb-item:hover{background:rgba(255,255,255,0.03);color:var(--text)}
+.sb-item.active{background:rgba(123,94,250,0.08);color:var(--accent2);border-left-color:var(--accent)}
+.sb-icon{font-size:0.95rem;width:18px;text-align:center}
+.sb-badge{margin-left:auto;background:var(--red);color:#fff;font-size:0.62rem;padding:1px 7px;border-radius:100px}
+.sb-bottom{margin-top:auto;padding:16px 20px;border-top:1px solid var(--border)}
+.sb-admin{display:flex;align-items:center;gap:10px;font-size:0.82rem;color:var(--text2)}
+.sb-avatar{width:30px;height:30px;border-radius:50%;background:linear-gradient(135deg,var(--accent),var(--green));display:flex;align-items:center;justify-content:center;font-size:0.8rem}
+
+.main{margin-left:220px;padding:28px;min-height:100vh}
+.top-bar{display:flex;align-items:center;justify-content:space-between;margin-bottom:28px}
+.page-title{font-family:var(--font-d);font-size:1.4rem;font-weight:800;letter-spacing:-0.5px}
+.top-actions{display:flex;align-items:center;gap:10px}
+.time-badge{font-size:0.76rem;color:var(--text3);background:var(--bg2);border:1px solid var(--border);padding:6px 12px;border-radius:var(--r)}
+
+.stats-row{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-bottom:24px}
+.stat-card{background:var(--bg2);border:1px solid var(--border);border-radius:var(--r3);padding:22px;transition:all 0.2s;position:relative;overflow:hidden}
+.stat-card:hover{border-color:rgba(123,94,250,0.2);transform:translateY(-1px)}
+.stat-label{font-size:0.72rem;color:var(--text3);text-transform:uppercase;letter-spacing:1px;margin-bottom:8px;display:flex;align-items:center;justify-content:space-between}
+.stat-value{font-family:var(--font-d);font-size:2rem;font-weight:800;letter-spacing:-1px;margin-bottom:4px}
+.stat-change{font-size:0.74rem;display:flex;align-items:center;gap:4px}
+.up{color:var(--green)}.down{color:var(--red)}
+.stat-glow{position:absolute;width:80px;height:80px;border-radius:50%;filter:blur(30px);opacity:0.15;bottom:-20px;right:-20px}
+
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-bottom:18px}
+.grid3{display:grid;grid-template-columns:2fr 1fr;gap:18px;margin-bottom:18px}
+.panel{background:var(--bg2);border:1px solid var(--border);border-radius:var(--r3);padding:22px}
+.panel-title{font-family:var(--font-d);font-size:0.95rem;font-weight:700;margin-bottom:18px;display:flex;align-items:center;justify-content:space-between}
+.panel-action{font-size:0.74rem;color:var(--accent2);cursor:pointer;font-family:var(--font-b);font-weight:400}
+
+.chart-bars{display:flex;align-items:flex-end;gap:6px;height:100px}
+.bar-wrap{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px}
+.bar{width:100%;border-radius:4px 4px 0 0;background:rgba(123,94,250,0.3);transition:all 0.3s;cursor:pointer}
+.bar:hover{background:var(--accent)}
+.bar-lbl{font-size:0.6rem;color:var(--text3)}
+
+.table{width:100%;border-collapse:collapse}
+.table th{font-size:0.68rem;text-transform:uppercase;letter-spacing:1px;color:var(--text3);padding:0 12px 12px;text-align:left;font-weight:500}
+.table td{padding:11px 12px;font-size:0.84rem;border-top:1px solid var(--border);vertical-align:middle}
+.table tr:hover td{background:rgba(255,255,255,0.015)}
+.user-cell{display:flex;align-items:center;gap:10px}
+.user-dot{width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:0.75rem;flex-shrink:0}
+.user-name{font-size:0.86rem;font-weight:500}
+.user-id{font-size:0.7rem;color:var(--text3)}
+.status-dot{width:7px;height:7px;border-radius:50%;display:inline-block;margin-right:5px}
+.td-action{display:flex;gap:6px}
+.act-btn{padding:4px 10px;border-radius:6px;font-size:0.72rem;cursor:pointer;border:1px solid;transition:all 0.15s;font-family:var(--font-b)}
+.act-warn{background:rgba(245,200,66,0.08);color:var(--yellow);border-color:rgba(245,200,66,0.2)}
+.act-ban{background:rgba(240,98,98,0.08);color:var(--red);border-color:rgba(240,98,98,0.2)}
+.act-view{background:rgba(123,94,250,0.08);color:var(--accent2);border-color:rgba(123,94,250,0.2)}
+
+.report-list{display:flex;flex-direction:column;gap:10px}
+.report-item{background:var(--bg3);border-radius:var(--r2);padding:14px;display:flex;align-items:flex-start;justify-content:space-between;gap:12px;border:1px solid var(--border)}
+.report-item.urgent{border-color:rgba(240,98,98,0.25);background:rgba(240,98,98,0.04)}
+.ri-info{flex:1}
+.ri-tag{font-size:0.68rem;text-transform:uppercase;letter-spacing:1px;margin-bottom:4px}
+.ri-title{font-size:0.86rem;font-weight:500;margin-bottom:2px}
+.ri-meta{font-size:0.74rem;color:var(--text3)}
+.ri-actions{display:flex;gap:6px;flex-shrink:0}
+
+.live-feed{display:flex;flex-direction:column;gap:8px;max-height:220px;overflow-y:auto}
+.lf-item{display:flex;align-items:center;gap:10px;padding:8px;background:var(--bg3);border-radius:var(--r);font-size:0.8rem}
+.lf-dot{width:6px;height:6px;border-radius:50%;flex-shrink:0}
+.lf-text{color:var(--text2);flex:1}
+.lf-time{font-size:0.68rem;color:var(--text3)}
+
+.mini-stat{display:flex;align-items:center;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--border)}
+.mini-stat:last-child{border-bottom:none}
+.ms-label{font-size:0.82rem;color:var(--text2)}
+.ms-val{font-family:var(--font-d);font-size:0.9rem;font-weight:700}
+.ms-bar-wrap{width:80px;height:4px;background:var(--bg4);border-radius:2px;overflow:hidden}
+.ms-bar{height:100%;border-radius:2px;background:var(--accent)}
+
+.toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%) translateY(8px);background:var(--bg3);border:1px solid var(--border2);border-radius:100px;padding:9px 18px;font-size:0.8rem;color:var(--text2);opacity:0;transition:all 0.25s;pointer-events:none;z-index:9999;white-space:nowrap}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+
+.section-content{display:none}
+.section-content.active{display:block}
+
+@media(max-width:900px){.stats-row{grid-template-columns:1fr 1fr}.grid2,.grid3{grid-template-columns:1fr}.admin-wrap{grid-template-columns:1fr}.sidebar{display:none}.main{margin-left:0}}
+</style>
+</head>
+<body>
+<div class="admin-wrap">
+  <!-- SIDEBAR -->
+  <div class="sidebar">
+    <div class="sb-logo">Knot<span>Talk</span> <span style="font-size:0.65rem;background:rgba(240,98,98,0.1);color:var(--red);padding:2px 7px;border-radius:4px;margin-left:4px;">Admin</span></div>
+    <div class="sb-section">Overview</div>
+    <div class="sb-item active" onclick="showPage('dashboard')"><span class="sb-icon">📊</span> Dashboard</div>
+    <div class="sb-item" onclick="showPage('live')"><span class="sb-icon">⚡</span> Live Feed <span class="sb-badge" id="live-badge">3</span></div>
+    <div class="sb-section">Management</div>
+    <div class="sb-item" onclick="showPage('users')"><span class="sb-icon">👥</span> Users</div>
+    <div class="sb-item" onclick="showPage('reports')"><span class="sb-icon">🚩</span> Reports <span class="sb-badge" id="report-badge">7</span></div>
+    <div class="sb-item" onclick="showPage('bans')"><span class="sb-icon">🔨</span> Bans</div>
+    <div class="sb-section">Revenue</div>
+    <div class="sb-item" onclick="showPage('revenue')"><span class="sb-icon">💰</span> Revenue</div>
+    <div class="sb-item" onclick="showPage('vip')"><span class="sb-icon">💎</span> VIP Users</div>
+    <div class="sb-section">Settings</div>
+    <div class="sb-item" onclick="showPage('settings')"><span class="sb-icon">⚙️</span> Settings</div>
+    <div class="sb-item" onclick="window.location='../index.html'"><span class="sb-icon">←</span> Back to Site</div>
+    <div class="sb-bottom">
+      <div class="sb-admin"><div class="sb-avatar">👨‍💻</div><div><div style="font-weight:500;font-size:0.82rem;">Admin</div><div style="font-size:0.7rem;color:var(--text3);">Super Admin</div></div></div>
+    </div>
+  </div>
+
+  <!-- MAIN -->
+  <div class="main">
+
+    <!-- DASHBOARD -->
+    <div class="section-content active" id="page-dashboard">
+      <div class="top-bar">
+        <div class="page-title">Dashboard</div>
+        <div class="top-actions">
+          <div class="time-badge" id="clock">--:--:--</div>
+          <div class="badge badge-green"><span class="badge-dot" style="animation:pulse 2s infinite"></span> System Online</div>
+        </div>
+      </div>
+
+      <div class="stats-row">
+        <div class="stat-card"><div class="stat-label">Active Users <span>👥</span></div><div class="stat-value" style="color:var(--accent2)" id="stat-online">312</div><div class="stat-change up">↑ 18% vs yesterday</div><div class="stat-glow" style="background:var(--accent)"></div></div>
+        <div class="stat-card"><div class="stat-label">Chats Today <span>💬</span></div><div class="stat-value" style="color:var(--green)" id="stat-chats">4,821</div><div class="stat-change up">↑ 24% vs yesterday</div><div class="stat-glow" style="background:var(--green)"></div></div>
+        <div class="stat-card"><div class="stat-label">Reports Today <span>🚩</span></div><div class="stat-value" style="color:var(--yellow)" id="stat-reports">7</div><div class="stat-change down">↑ 2 vs yesterday</div><div class="stat-glow" style="background:var(--yellow)"></div></div>
+        <div class="stat-card"><div class="stat-label">Revenue Today <span>💰</span></div><div class="stat-value" style="color:var(--pink)">₹2.4k</div><div class="stat-change up">↑ 12% vs yesterday</div><div class="stat-glow" style="background:var(--pink)"></div></div>
+      </div>
+
+      <div class="grid3">
+        <div class="panel">
+          <div class="panel-title">Chats Per Hour <span class="panel-action" onclick="showToast('Exporting...')">Export ↓</span></div>
+          <div class="chart-bars" id="chart-bars"></div>
+          <div style="display:flex;justify-content:space-between;margin-top:6px;font-size:0.64rem;color:var(--text3);">
+            <span>12am</span><span>4am</span><span>8am</span><span>12pm</span><span>4pm</span><span>8pm</span><span>Now</span>
+          </div>
+        </div>
+        <div class="panel">
+          <div class="panel-title">Platform Stats</div>
+          <div class="mini-stat"><div class="ms-label">Avg match time</div><div style="display:flex;align-items:center;gap:8px;"><div class="ms-val" style="color:var(--green)">1.8s</div></div></div>
+          <div class="mini-stat"><div class="ms-label">Avg chat duration</div><div class="ms-val">11.4 min</div></div>
+          <div class="mini-stat"><div class="ms-label">Return rate</div><div style="display:flex;align-items:center;gap:8px;"><div class="ms-val">68%</div><div class="ms-bar-wrap"><div class="ms-bar" style="width:68%"></div></div></div></div>
+          <div class="mini-stat"><div class="ms-label">VIP conversion</div><div style="display:flex;align-items:center;gap:8px;"><div class="ms-val" style="color:var(--yellow)">2.3%</div><div class="ms-bar-wrap"><div class="ms-bar" style="width:23%;background:var(--yellow)"></div></div></div></div>
+          <div class="mini-stat"><div class="ms-label">Ban rate</div><div style="display:flex;align-items:center;gap:8px;"><div class="ms-val" style="color:var(--red)">0.4%</div><div class="ms-bar-wrap"><div class="ms-bar" style="width:4%;background:var(--red)"></div></div></div></div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-title">Recent Reports <span class="panel-action" onclick="showPage('reports')">View All →</span></div>
+        <div class="report-list">
+          <div class="report-item urgent"><div class="ri-info"><div class="ri-tag" style="color:var(--red)">🔴 Urgent</div><div class="ri-title">Harassment — User #4821</div><div class="ri-meta">Reported 2 min ago · 3 reports in 10 min</div></div><div class="ri-actions"><button class="act-btn act-view" onclick="showToast('Reviewing user #4821...')">View</button><button class="act-btn act-ban" onclick="showToast('User #4821 banned!')">Ban</button></div></div>
+          <div class="report-item"><div class="ri-info"><div class="ri-tag" style="color:var(--yellow)">🟡 Medium</div><div class="ri-title">Inappropriate language — User #3917</div><div class="ri-meta">Reported 14 min ago · 1 report</div></div><div class="ri-actions"><button class="act-btn act-warn" onclick="showToast('Warning sent!')">Warn</button><button class="act-btn act-ban" onclick="showToast('User banned!')">Ban</button></div></div>
+          <div class="report-item"><div class="ri-info"><div class="ri-tag" style="color:var(--text3)">⚪ Low</div><div class="ri-title">Spam — User #2204</div><div class="ri-meta">Reported 1 hour ago · 1 report</div></div><div class="ri-actions"><button class="act-btn act-view" onclick="showToast('Reviewing...')">View</button><button class="act-btn act-warn" onclick="showToast('Warning sent!')">Warn</button></div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- USERS -->
+    <div class="section-content" id="page-users">
+      <div class="top-bar">
+        <div class="page-title">Users</div>
+        <div class="top-actions">
+          <input class="input" placeholder="Search users..." style="width:220px;padding:8px 12px;font-size:0.84rem;" oninput="filterUsers(this.value)"/>
+        </div>
+      </div>
+      <div class="panel">
+        <div class="panel-title">All Users (<span id="user-count">8</span>)</div>
+        <table class="table" id="users-table">
+          <thead><tr><th>User</th><th>Status</th><th>Chats</th><th>Reports</th><th>Plan</th><th>Joined</th><th>Actions</th></tr></thead>
+          <tbody id="users-body"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- REPORTS -->
+    <div class="section-content" id="page-reports">
+      <div class="top-bar"><div class="page-title">Reports</div></div>
+      <div class="stats-row" style="grid-template-columns:repeat(3,1fr)">
+        <div class="stat-card"><div class="stat-label">Open Reports</div><div class="stat-value" style="color:var(--red)">7</div><div class="stat-change">Needs attention</div></div>
+        <div class="stat-card"><div class="stat-label">Resolved Today</div><div class="stat-value" style="color:var(--green)">12</div><div class="stat-change up">↑ Good progress</div></div>
+        <div class="stat-card"><div class="stat-label">Auto-banned</div><div class="stat-value" style="color:var(--yellow)">3</div><div class="stat-change">This week</div></div>
+      </div>
+      <div class="panel">
+        <div class="panel-title">Open Reports</div>
+        <div class="report-list" id="reports-list"></div>
+      </div>
+    </div>
+
+    <!-- LIVE FEED -->
+    <div class="section-content" id="page-live">
+      <div class="top-bar"><div class="page-title">Live Activity Feed</div><div class="badge badge-green"><span class="badge-dot" style="animation:pulse 2s infinite"></span> Live</div></div>
+      <div class="grid2">
+        <div class="panel"><div class="panel-title">Real-time Events</div><div class="live-feed" id="live-feed"></div></div>
+        <div class="panel"><div class="panel-title">Live Stats</div>
+          <div class="mini-stat"><div class="ms-label">Active connections</div><div class="ms-val" id="lv-conn" style="color:var(--green)">156</div></div>
+          <div class="mini-stat"><div class="ms-label">Waiting queue</div><div class="ms-val" id="lv-queue">8</div></div>
+          <div class="mini-stat"><div class="ms-label">Matches/min</div><div class="ms-val" id="lv-mpm">24</div></div>
+          <div class="mini-stat"><div class="ms-label">Messages/min</div><div class="ms-val" id="lv-msgs">183</div></div>
+          <div class="mini-stat"><div class="ms-label">Reports open</div><div class="ms-val" style="color:var(--red)">7</div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- REVENUE -->
+    <div class="section-content" id="page-revenue">
+      <div class="top-bar"><div class="page-title">Revenue</div></div>
+      <div class="stats-row">
+        <div class="stat-card"><div class="stat-label">Monthly Revenue</div><div class="stat-value" style="color:var(--green)">₹48k</div><div class="stat-change up">↑ 22% MoM</div></div>
+        <div class="stat-card"><div class="stat-label">VIP Subscribers</div><div class="stat-value" style="color:var(--yellow)">487</div><div class="stat-change up">↑ 34 this week</div></div>
+        <div class="stat-card"><div class="stat-label">Ad Revenue</div><div class="stat-value" style="color:var(--accent2)">₹8.2k</div><div class="stat-change up">↑ 11% MoM</div></div>
+        <div class="stat-card"><div class="stat-label">Churn Rate</div><div class="stat-value" style="color:var(--red)">4.2%</div><div class="stat-change down">↑ 0.8% MoM</div></div>
+      </div>
+      <div class="panel"><div class="panel-title">Revenue Breakdown</div>
+        <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:4px;">
+          <div style="background:var(--bg3);border-radius:var(--r2);padding:20px;text-align:center;border:1px solid var(--border)"><div style="font-size:1.6rem;margin-bottom:6px;">💎</div><div style="font-family:var(--font-d);font-size:1.4rem;font-weight:800;color:var(--yellow)">₹39.8k</div><div style="font-size:0.76rem;color:var(--text3);margin-top:3px">VIP Subscriptions (83%)</div></div>
+          <div style="background:var(--bg3);border-radius:var(--r2);padding:20px;text-align:center;border:1px solid var(--border)"><div style="font-size:1.6rem;margin-bottom:6px;">📢</div><div style="font-family:var(--font-d);font-size:1.4rem;font-weight:800;color:var(--blue)">₹8.2k</div><div style="font-size:0.76rem;color:var(--text3);margin-top:3px">Display Ads (17%)</div></div>
+          <div style="background:var(--bg3);border-radius:var(--r2);padding:20px;text-align:center;border:1px solid var(--border)"><div style="font-size:1.6rem;margin-bottom:6px;">📈</div><div style="font-family:var(--font-d);font-size:1.4rem;font-weight:800;color:var(--green)">₹576k</div><div style="font-size:0.76rem;color:var(--text3);margin-top:3px">Projected Annual</div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- SETTINGS -->
+    <div class="section-content" id="page-settings">
+      <div class="top-bar"><div class="page-title">Platform Settings</div></div>
+      <div class="panel" style="margin-bottom:18px;">
+        <div class="panel-title">⚙️ General</div>
+        <div class="toggle-row" style="display:flex;align-items:center;justify-content:space-between;padding:14px 0;border-bottom:1px solid var(--border)"><div><div style="font-size:0.9rem;font-weight:500;margin-bottom:2px;">Maintenance Mode</div><div style="font-size:0.78rem;color:var(--text3)">Take the platform offline for maintenance</div></div><div class="toggle" onclick="this.classList.toggle('on');showToast(this.classList.contains('on')?'Maintenance mode ON':'Maintenance mode OFF')"></div></div>
+        <div class="toggle-row" style="display:flex;align-items:center;justify-content:space-between;padding:14px 0;border-bottom:1px solid var(--border)"><div><div style="font-size:0.9rem;font-weight:500;margin-bottom:2px;">AI Moderation</div><div style="font-size:0.78rem;color:var(--text3)">Real-time AI content filtering</div></div><div class="toggle on" onclick="this.classList.toggle('on')"></div></div>
+        <div class="toggle-row" style="display:flex;align-items:center;justify-content:space-between;padding:14px 0;border-bottom:1px solid var(--border)"><div><div style="font-size:0.9rem;font-weight:500;margin-bottom:2px;">New Registrations</div><div style="font-size:0.78rem;color:var(--text3)">Allow new users to join the platform</div></div><div class="toggle on" onclick="this.classList.toggle('on')"></div></div>
+        <div class="toggle-row" style="display:flex;align-items:center;justify-content:space-between;padding:14px 0"><div><div style="font-size:0.9rem;font-weight:500;margin-bottom:2px;">Display Ads</div><div style="font-size:0.78rem;color:var(--text3)">Show ads to free users</div></div><div class="toggle on" onclick="this.classList.toggle('on')"></div></div>
+      </div>
+      <div class="panel">
+        <div class="panel-title">🔒 Security</div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px;">
+          <div><label class="label">Auto-ban after N reports</label><input class="input" value="3" type="number" min="1" max="10"/></div>
+          <div><label class="label">Max messages per minute</label><input class="input" value="30" type="number"/></div>
+          <div><label class="label">Min chat duration (seconds)</label><input class="input" value="5" type="number"/></div>
+          <div><label class="label">Queue timeout (seconds)</label><input class="input" value="300" type="number"/></div>
+        </div>
+        <button class="save-btn" style="margin-top:16px;padding:10px 22px;border-radius:var(--r2);background:var(--accent);color:#fff;font-size:0.86rem;font-weight:500;border:none;cursor:pointer;" onclick="showToast('Settings saved!')">Save Settings</button>
+      </div>
+    </div>
+
+    <!-- VIP / BANS placeholders -->
+    <div class="section-content" id="page-vip"><div class="top-bar"><div class="page-title">VIP Users</div></div><div class="panel"><div class="panel-title">487 Active VIP Members</div><p style="color:var(--text2);font-size:0.86rem;">VIP management panel — upgrade this in production with a full table.</p></div></div>
+    <div class="section-content" id="page-bans"><div class="top-bar"><div class="page-title">Bans</div></div><div class="panel"><div class="panel-title">Banned Users</div><p style="color:var(--text2);font-size:0.86rem;">View and manage banned users here.</p></div></div>
+
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// Clock
+setInterval(()=>{const n=new Date();document.getElementById('clock').textContent=n.toLocaleTimeString();},1000);
+
+// Sidebar nav
+function showPage(id){
+  document.querySelectorAll('.section-content').forEach(s=>s.classList.remove('active'));
+  const el=document.getElementById('page-'+id);if(el)el.classList.add('active');
+  document.querySelectorAll('.sb-item').forEach(s=>s.classList.remove('active'));
+  event.currentTarget.classList.add('active');
+}
+
+// Toast
+function showToast(msg){
+  const t=document.getElementById('toast');t.textContent=msg;t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'),2800);
+}
+
+// Build chart
+const bars=document.getElementById('chart-bars');
+const vals=[12,8,4,6,24,38,52,61,72,88,94,82,76,90,104,112,98,87,115,122,108,96,74,62];
+vals.forEach(v=>{
+  const w=document.createElement('div');w.className='bar-wrap';
+  const b=document.createElement('div');b.className='bar';
+  b.style.height=(v/122*100)+'%';b.title=v+' chats';
+  w.appendChild(b);bars.appendChild(w);
+});
+
+// Build users table
+const USERS=[
+  {name:'Galaxy42',id:'#1001',status:'online',chats:247,reports:0,plan:'Free',joined:'Jan 2026'},
+  {name:'NovaStorm',id:'#1002',status:'online',chats:183,reports:0,plan:'VIP',joined:'Dec 2025'},
+  {name:'PixelEcho',id:'#1003',status:'offline',chats:92,reports:1,plan:'Free',joined:'Feb 2026'},
+  {name:'ShadowBlaze',id:'#1004',status:'online',chats:418,reports:0,plan:'VIP',joined:'Nov 2025'},
+  {name:'MistComet',id:'#1005',status:'away',chats:56,reports:2,plan:'Free',joined:'Mar 2026'},
+  {name:'ZenPrism',id:'#1006',status:'online',chats:312,reports:0,plan:'VIP',joined:'Oct 2025'},
+  {name:'FluxNova',id:'#1007',status:'offline',chats:24,reports:3,plan:'Free',joined:'Apr 2026'},
+  {name:'PrismFlux',id:'#1008',status:'online',chats:601,reports:0,plan:'VIP',joined:'Sep 2025'},
+];
+const tbody=document.getElementById('users-body');
+function renderUsers(list){
+  tbody.innerHTML='';
+  list.forEach(u=>{
+    const statusColor={online:'var(--green)',offline:'var(--text3)',away:'var(--yellow)'}[u.status];
+    const planColor=u.plan==='VIP'?'color:var(--yellow)':'';
+    const tr=document.createElement('tr');
+    tr.innerHTML=`<td><div class="user-cell"><div class="user-dot" style="background:rgba(123,94,250,0.1)">${u.name[0]}</div><div><div class="user-name">${u.name}</div><div class="user-id">${u.id}</div></div></div></td><td><span class="status-dot" style="background:${statusColor}"></span>${u.status}</td><td>${u.chats}</td><td style="color:${u.reports>1?'var(--red)':'var(--text)'}">${u.reports}</td><td style="${planColor}">${u.plan}</td><td style="color:var(--text3)">${u.joined}</td><td><div class="td-action"><button class="act-btn act-view" onclick="showToast('Viewing ${u.name}')">View</button><button class="act-btn act-warn" onclick="showToast('Warning sent to ${u.name}')">Warn</button><button class="act-btn act-ban" onclick="showToast('${u.name} banned!')">Ban</button></div></td>`;
+    tbody.appendChild(tr);
+  });
+  document.getElementById('user-count').textContent=list.length;
+}
+renderUsers(USERS);
+function filterUsers(q){renderUsers(USERS.filter(u=>u.name.toLowerCase().includes(q.toLowerCase())));}
+
+// Reports
+const REPORTS=[
+  {level:'urgent',color:'var(--red)',emoji:'🔴',title:'Harassment — User #4821',meta:'Reported 2 min ago · 3 reports'},
+  {level:'medium',color:'var(--yellow)',emoji:'🟡',title:'Inappropriate language — User #3917',meta:'Reported 14 min ago · 1 report'},
+  {level:'low',color:'var(--text3)',emoji:'⚪',title:'Spam — User #2204',meta:'Reported 1 hour ago · 1 report'},
+  {level:'medium',color:'var(--yellow)',emoji:'🟡',title:'Abusive nickname — User #5532',meta:'Reported 2 hours ago · 2 reports'},
+  {level:'low',color:'var(--text3)',emoji:'⚪',title:'Off-topic advertising — User #1190',meta:'Reported 3 hours ago · 1 report'},
+];
+const rlist=document.getElementById('reports-list');
+REPORTS.forEach(r=>{
+  const d=document.createElement('div');
+  d.className='report-item'+(r.level==='urgent'?' urgent':'');
+  d.innerHTML=`<div class="ri-info"><div class="ri-tag" style="color:${r.color}">${r.emoji} ${r.level.charAt(0).toUpperCase()+r.level.slice(1)}</div><div class="ri-title">${r.title}</div><div class="ri-meta">${r.meta}</div></div><div class="ri-actions"><button class="act-btn act-warn" onclick="showToast('Warning sent!')">Warn</button><button class="act-btn act-ban" onclick="showToast('User banned!')">Ban</button></div>`;
+  rlist.appendChild(d);
+});
+
+// Live feed
+const EVENTS=[
+  {color:'var(--green)',text:'User matched: Galaxy42 ↔ NovaStorm'},
+  {color:'var(--accent2)',text:'New user joined: ZenPrism'},
+  {color:'var(--yellow)',text:'Report filed against User #4821'},
+  {color:'var(--red)',text:'User #4821 auto-banned (3 strikes)'},
+  {color:'var(--green)',text:'User matched: ShadowBlaze ↔ PixelEcho'},
+  {color:'var(--blue)',text:'VIP subscription: MistComet upgraded'},
+  {color:'var(--green)',text:'User matched: FluxNova ↔ PrismFlux'},
+  {color:'var(--text3)',text:'User disconnected: PixelEcho'},
+];
+const feed=document.getElementById('live-feed');
+function addEvent(){
+  const e=EVENTS[Math.floor(Math.random()*EVENTS.length)];
+  const d=document.createElement('div');d.className='lf-item';
+  const now=new Date();const t=now.getHours().toString().padStart(2,'0')+':'+now.getMinutes().toString().padStart(2,'0')+':'+now.getSeconds().toString().padStart(2,'0');
+  d.innerHTML=`<div class="lf-dot" style="background:${e.color}"></div><div class="lf-text">${e.text}</div><div class="lf-time">${t}</div>`;
+  feed.insertBefore(d,feed.firstChild);if(feed.children.length>20)feed.removeChild(feed.lastChild);
+}
+EVENTS.forEach(()=>addEvent());
+setInterval(addEvent,2200);
+
+// Live stats fluctuation
+setInterval(()=>{
+  const conn=140+Math.floor(Math.random()*40);
+  document.getElementById('lv-conn').textContent=conn;
+  document.getElementById('lv-queue').textContent=Math.floor(Math.random()*15);
+  document.getElementById('lv-mpm').textContent=18+Math.floor(Math.random()*20);
+  document.getElementById('lv-msgs').textContent=150+Math.floor(Math.random()*80);
+  document.getElementById('stat-online').textContent=(280+Math.floor(Math.random()*80)).toLocaleString();
+  document.getElementById('stat-chats').textContent=(4700+Math.floor(Math.random()*300)).toLocaleString();
+},3000);
+
+// Toggle class for settings
+document.querySelectorAll('.toggle').forEach(t=>{t.onclick=function(){this.classList.toggle('on');}});
+</script>
+<style>.toggle-row,.save-btn{display:flex;}</style>
+</body>
+</html>
