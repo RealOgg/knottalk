@@ -7,55 +7,56 @@ const path = require('path');
 const app = express();
 const server = http.createServer(app);
 const io = new Server(server, { cors: { origin: '*' } });
+
 app.use(express.static(path.join(__dirname, 'public')));
 app.use(express.json());
 
+// ── State ──
 const waitingQueue = [];
 const activeRooms = new Map();
 const userRoom = new Map();
 const userInterests = new Map();
 const userLanguage = new Map();
 const reportedUsers = new Map();
-const botSessions = new Map();
 
-async function getBotReply(socketId, userMessage) {
-  const history = botSessions.get(socketId) || [];
-  history.push({ role: 'user', content: userMessage });
-  try {
-    const res = await fetch('https://api.anthropic.com/v1/messages', {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        'x-api-key': process.env.ANTHROPIC_API_KEY || '',
-        'anthropic-version': '2023-06-01'
-      },
-      body: JSON.stringify({
-        model: 'claude-haiku-4-5-20251001',
-        max_tokens: 120,
-        system: 'You are a friendly casual stranger on KnotTalk chat. Keep replies to 1-2 sentences. Be warm and curious. Never reveal you are an AI unless asked directly.',
-        messages: history.slice(-10)
-      })
-    });
-    const data = await res.json();
-    const reply = data.content?.[0]?.text || "Haha interesting! Tell me more 😊";
-    history.push({ role: 'assistant', content: reply });
-    botSessions.set(socketId, history.slice(-20));
-    return reply;
-  } catch (e) {
-    const fallbacks = ["Haha yeah! What else?","Interesting! Where are you from?","lol same honestly","Oh really? Tell me more!","That's so cool 😄"];
-    return fallbacks[Math.floor(Math.random()*fallbacks.length)];
-  }
-}
-
+// ── Find best match ──
 function findMatch(socket, interests, language) {
   let idx = -1;
-  if (language) idx = waitingQueue.findIndex(w => w.id !== socket.id && userLanguage.get(w.id) === language && (interests||[]).some(i=>(userInterests.get(w.id)||[]).includes(i)));
-  if (idx===-1 && interests?.length) idx = waitingQueue.findIndex(w => w.id !== socket.id && (interests||[]).some(i=>(userInterests.get(w.id)||[]).includes(i)));
-  if (idx===-1 && language) idx = waitingQueue.findIndex(w => w.id !== socket.id && userLanguage.get(w.id) === language);
-  if (idx===-1) idx = waitingQueue.findIndex(w => w.id !== socket.id);
+
+  // Priority 1: same language + shared interests
+  if (language && interests?.length) {
+    idx = waitingQueue.findIndex(w =>
+      w.id !== socket.id &&
+      userLanguage.get(w.id) === language &&
+      (interests||[]).some(i => (userInterests.get(w.id)||[]).includes(i))
+    );
+  }
+
+  // Priority 2: shared interests only
+  if (idx === -1 && interests?.length) {
+    idx = waitingQueue.findIndex(w =>
+      w.id !== socket.id &&
+      (interests||[]).some(i => (userInterests.get(w.id)||[]).includes(i))
+    );
+  }
+
+  // Priority 3: same language only
+  if (idx === -1 && language) {
+    idx = waitingQueue.findIndex(w =>
+      w.id !== socket.id &&
+      userLanguage.get(w.id) === language
+    );
+  }
+
+  // Priority 4: anyone waiting
+  if (idx === -1) {
+    idx = waitingQueue.findIndex(w => w.id !== socket.id);
+  }
+
   return idx;
 }
 
+// ── Leave room ──
 function leaveRoom(socket) {
   const roomId = userRoom.get(socket.id);
   if (!roomId) return;
@@ -64,115 +65,163 @@ function leaveRoom(socket) {
     room.users.forEach(uid => {
       if (uid !== socket.id) {
         const other = io.sockets.sockets.get(uid);
-        if (other) { other.emit('partner_left'); userRoom.delete(uid); waitingQueue.push(other); other.emit('waiting'); }
+        if (other) {
+          other.emit('partner_left');
+          userRoom.delete(uid);
+          // Put them back in waiting queue
+          waitingQueue.push(other);
+          other.emit('waiting', { queueSize: waitingQueue.length });
+        }
       }
     });
     activeRooms.delete(roomId);
   }
   userRoom.delete(socket.id);
-  botSessions.delete(socket.id);
 }
 
+// ── Remove from queue ──
 function removeFromQueue(socketId) {
   const i = waitingQueue.findIndex(w => w.id === socketId);
   if (i !== -1) waitingQueue.splice(i, 1);
 }
 
-function matchOrBot(socket, interests, language) {
+// ── Match real users only (no bot) ──
+function matchUsers(socket, interests, language) {
   const idx = findMatch(socket, interests, language);
+
   if (idx !== -1) {
+    // Found a real match!
     const partner = waitingQueue.splice(idx, 1)[0];
     const roomId = uuidv4();
-    activeRooms.set(roomId, { users: [socket.id, partner.id], isBot: false });
-    userRoom.set(socket.id, roomId); userRoom.set(partner.id, roomId);
-    socket.emit('matched', { roomId, isBot: false });
-    partner.emit('matched', { roomId, isBot: false });
+
+    activeRooms.set(roomId, { users: [socket.id, partner.id] });
+    userRoom.set(socket.id, roomId);
+    userRoom.set(partner.id, roomId);
+
+    socket.emit('matched', { roomId });
+    partner.emit('matched', { roomId });
+
+    console.log(`🔗 Matched: ${socket.id} ↔ ${partner.id}`);
   } else {
-    if (!waitingQueue.find(w => w.id === socket.id)) waitingQueue.push(socket);
+    // No match yet — add to waiting queue
+    if (!waitingQueue.find(w => w.id === socket.id)) {
+      waitingQueue.push(socket);
+    }
     socket.emit('waiting', { queueSize: waitingQueue.length });
-    setTimeout(() => {
-      if (waitingQueue.find(w => w.id === socket.id) && !userRoom.get(socket.id)) {
-        removeFromQueue(socket.id);
-        const roomId = uuidv4();
-        activeRooms.set(roomId, { users: [socket.id], isBot: true });
-        userRoom.set(socket.id, roomId);
-        botSessions.set(socket.id, []);
-        socket.emit('matched', { roomId, isBot: true });
-        console.log(`🤖 Bot: ${socket.id}`);
-      }
-    }, 8000);
+    console.log(`⏳ Waiting: ${socket.id} | Queue: ${waitingQueue.length}`);
   }
 }
 
+// ── Socket.io connections ──
 io.on('connection', (socket) => {
-  console.log(`✅ ${socket.id} | Online: ${io.engine.clientsCount}`);
+  console.log(`✅ Connected: ${socket.id} | Online: ${io.engine.clientsCount}`);
   io.emit('online_count', io.engine.clientsCount);
 
+  // User wants to find a stranger
   socket.on('find_stranger', ({ interests, language }) => {
-    removeFromQueue(socket.id); leaveRoom(socket);
-    userInterests.set(socket.id, interests||[]);
-    userLanguage.set(socket.id, language||'');
-    matchOrBot(socket, interests, language);
+    removeFromQueue(socket.id);
+    leaveRoom(socket);
+    userInterests.set(socket.id, interests || []);
+    userLanguage.set(socket.id, language || '');
+    matchUsers(socket, interests, language);
   });
 
-  socket.on('message', async ({ text, type }) => {
+  // User sends a message
+  socket.on('message', ({ text, type }) => {
     const roomId = userRoom.get(socket.id);
     if (!roomId) return;
     const room = activeRooms.get(roomId);
     if (!room) return;
-    const clean = String(text).slice(0,500).replace(/</g,'&lt;').replace(/>/g,'&gt;');
-    if (room.isBot) {
-      socket.emit('typing', true);
-      setTimeout(async () => {
-        const reply = await getBotReply(socket.id, clean);
-        socket.emit('typing', false);
-        socket.emit('message', { text: reply, from: 'stranger', type: 'text', isBot: true });
-      }, 800 + Math.random()*1200);
-    } else {
-      room.users.forEach(uid => {
-        if (uid !== socket.id) { const t = io.sockets.sockets.get(uid); if(t) t.emit('message', { text: clean, from: 'stranger', type: type||'text' }); }
-      });
-    }
+
+    // Sanitize message
+    const clean = String(text).slice(0, 500)
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;');
+
+    // Forward to the other person in the room
+    room.users.forEach(uid => {
+      if (uid !== socket.id) {
+        const target = io.sockets.sockets.get(uid);
+        if (target) target.emit('message', { text: clean, from: 'stranger', type: type || 'text' });
+      }
+    });
   });
 
-  socket.on('typing', (v) => {
-    const roomId = userRoom.get(socket.id); if(!roomId) return;
-    const room = activeRooms.get(roomId); if(!room||room.isBot) return;
-    room.users.forEach(uid => { if(uid!==socket.id){const t=io.sockets.sockets.get(uid);if(t)t.emit('typing',v);}});
+  // Typing indicator
+  socket.on('typing', (isTyping) => {
+    const roomId = userRoom.get(socket.id);
+    if (!roomId) return;
+    const room = activeRooms.get(roomId);
+    if (!room) return;
+    room.users.forEach(uid => {
+      if (uid !== socket.id) {
+        const target = io.sockets.sockets.get(uid);
+        if (target) target.emit('typing', isTyping);
+      }
+    });
   });
 
+  // User clicks Next
   socket.on('next', () => {
-    leaveRoom(socket); removeFromQueue(socket.id);
-    matchOrBot(socket, userInterests.get(socket.id)||[], userLanguage.get(socket.id)||'');
+    leaveRoom(socket);
+    removeFromQueue(socket.id);
+    const interests = userInterests.get(socket.id) || [];
+    const language = userLanguage.get(socket.id) || '';
+    matchUsers(socket, interests, language);
   });
 
+  // User reports someone
   socket.on('report', () => {
-    const roomId = userRoom.get(socket.id); if(!roomId) return;
-    const room = activeRooms.get(roomId); if(!room) return;
-    if (!room.isBot) {
-      const pid = room.users.find(u=>u!==socket.id);
-      if (pid) {
-        const c = (reportedUsers.get(pid)||0)+1;
-        reportedUsers.set(pid, c);
-        if (c>=3) { const ps=io.sockets.sockets.get(pid); if(ps){ps.emit('banned');ps.disconnect();} }
+    const roomId = userRoom.get(socket.id);
+    if (!roomId) return;
+    const room = activeRooms.get(roomId);
+    if (!room) return;
+
+    const partnerId = room.users.find(u => u !== socket.id);
+    if (partnerId) {
+      const count = (reportedUsers.get(partnerId) || 0) + 1;
+      reportedUsers.set(partnerId, count);
+      console.log(`🚩 Reported: ${partnerId} (${count}x)`);
+
+      // Auto-ban after 3 reports
+      if (count >= 3) {
+        const ps = io.sockets.sockets.get(partnerId);
+        if (ps) {
+          ps.emit('banned');
+          ps.disconnect();
+          console.log(`🔨 Auto-banned: ${partnerId}`);
+        }
       }
     }
+
     socket.emit('reported_ack');
     leaveRoom(socket);
-    matchOrBot(socket, userInterests.get(socket.id)||[], userLanguage.get(socket.id)||'');
+    matchUsers(socket, userInterests.get(socket.id) || [], userLanguage.get(socket.id) || '');
   });
 
+  // User disconnects
   socket.on('disconnect', () => {
-    leaveRoom(socket); removeFromQueue(socket.id);
-    userInterests.delete(socket.id); userLanguage.delete(socket.id); botSessions.delete(socket.id);
+    leaveRoom(socket);
+    removeFromQueue(socket.id);
+    userInterests.delete(socket.id);
+    userLanguage.delete(socket.id);
     io.emit('online_count', io.engine.clientsCount);
+    console.log(`❌ Disconnected: ${socket.id} | Online: ${io.engine.clientsCount}`);
   });
 });
 
-app.get('/api/stats', (req,res) => res.json({ online: io.engine.clientsCount, rooms: activeRooms.size, waiting: waitingQueue.length }));
+// ── Stats API ──
+app.get('/api/stats', (req, res) => {
+  res.json({
+    online: io.engine.clientsCount,
+    activeRooms: activeRooms.size,
+    waiting: waitingQueue.length
+  });
+});
 
+// ── Start server ──
 const PORT = process.env.PORT || 3000;
 server.listen(PORT, () => {
-  console.log(`🚀 KnotTalk → http://localhost:${PORT}`);
-  console.log(`🤖 AI Bot: ${process.env.ANTHROPIC_API_KEY ? 'Enabled ✓' : 'Set ANTHROPIC_API_KEY to enable'}`);
+  console.log(`🚀 KnotTalk running → http://localhost:${PORT}`);
+  console.log(`👥 Real users only — no bots!`);
 });
